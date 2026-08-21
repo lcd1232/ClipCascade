@@ -272,6 +272,25 @@ def host_process_environment():
         os.environ.update(saved)
 
 
+def get_resource_path(*parts):
+    """
+    Locate a read-only resource that ships with the application.
+
+    Works both from a source checkout and from a PyInstaller bundle, where the
+    files live in the temporary extraction directory rather than next to the
+    sources.
+    """
+    if getattr(sys, "frozen", False):
+        base_dir = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
+    else:
+        # core/ -> src/ -> ClipCascade_Desktop/ -> repository root
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        for _ in range(3):
+            base_dir = os.path.dirname(base_dir)
+
+    return os.path.join(base_dir, *parts)
+
+
 def get_linux_appimage_data_directory():
     """
     Get the writable data directory to use when running from a Linux AppImage.

@@ -5,7 +5,7 @@ import gc
 import time
 import os
 
-from utils.window_manager import center_window
+from utils.window_manager import apply_window_icon, center_window
 from core.config import Config
 from gui.info import CustomDialog
 from core.constants import *
@@ -64,6 +64,7 @@ class LoginForm(tk.Tk):
         on_quit_callback=None,
     ):
         super().__init__()
+        apply_window_icon(self)
         self.config = config
         self.on_login_callback = on_login_callback
         self.on_quit_callback = on_quit_callback

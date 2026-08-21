@@ -32,7 +32,8 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    # Tk has no icon of its own on Linux; utils/window_manager.py loads this.
+    datas=[('../../logo/logo.png', 'logo')],
     hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={

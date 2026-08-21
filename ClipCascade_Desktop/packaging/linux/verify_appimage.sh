@@ -216,6 +216,18 @@ if command -v xvfb-run >/dev/null 2>&1; then
         bad "GUI startup failed (exit $status):"
         tail -n 25 "$WORK_DIR/gui.log" >&2
     fi
+
+    # The window icon is loaded from a bundled data file and any failure is
+    # only logged, so check the application's own log rather than the exit code.
+    app_log="$WORK_DIR/xdg/ClipCascade/clipcascade_log.log"
+    if [ ! -f "$app_log" ]; then
+        warn "no application log written, cannot check the window icon"
+    elif grep -q "Failed to set the window icon" "$app_log"; then
+        bad "the window icon could not be loaded:"
+        grep "Failed to set the window icon" "$app_log" >&2
+    else
+        ok "window icon loads"
+    fi
 else
     warn "xvfb-run not installed, skipping the GUI startup check"
 fi

@@ -3,6 +3,50 @@ import re
 from core.constants import *
 
 
+_window_icon_data = None
+
+
+def _window_icon():
+    """App logo as a square base64 PNG, ready for Tk's PhotoImage(data=...)."""
+    global _window_icon_data
+    if _window_icon_data is None:
+        import base64
+        import io
+
+        from PIL import Image
+
+        image = Image.open(get_resource_path("logo", "logo.png")).convert("RGBA")
+        side = max(image.size)
+        canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))  # logo is not square
+        canvas.paste(image, ((side - image.width) // 2, (side - image.height) // 2))
+
+        buffer = io.BytesIO()
+        canvas.resize((256, 256), Image.LANCZOS).save(buffer, format="PNG")
+        _window_icon_data = base64.b64encode(buffer.getvalue())
+
+    return _window_icon_data
+
+
+def apply_window_icon(win):
+    """
+    Give a Tk window the application icon.
+
+    Windows and macOS take it from the executable/bundle, but on Linux nothing
+    sets it, so the window manager falls back to a generic placeholder.
+    """
+    if not PLATFORM.startswith(LINUX):
+        return
+
+    try:
+        import tkinter as tk
+
+        icon = tk.PhotoImage(master=win, data=_window_icon())
+        win.iconphoto(True, icon)
+        win._app_window_icon = icon  # Tk does not keep a reference of its own
+    except Exception as e:
+        logging.warning(f"Failed to set the window icon: {e}")
+
+
 def center_window(win, max_height=None):
     """Center a Tk/Toplevel window on the primary monitor."""
     logging.debug(f"Centering window with max_height={max_height}")
