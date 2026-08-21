@@ -404,6 +404,42 @@ After executing three ADB commands, when you click the **Start** button, you wil
 
 * * * * * * *
 
+### 🐧📦 Linux AppImage (recommended):
+
+A prebuilt, self-contained `ClipCascade-<version>-x86_64.AppImage` is published on the [Releases page](https://github.com/Sathvik-Rao/ClipCascade/releases). It bundles Python, GTK and every Python dependency, so none of the manual dependency steps below are needed. It requires **glibc 2.35 or newer** (Ubuntu 22.04+, Debian 12+, Fedora 36+).
+
+#### Step 1: Download and run
+
+```bash
+chmod +x ClipCascade-<version>-x86_64.AppImage
+./ClipCascade-<version>-x86_64.AppImage
+```
+
+The same launch arguments as the source install are supported, for example `--gui true`, `--xmode false` and `--polling 3`. Started from a desktop entry or a file manager, the AppImage forces the GUI (tray) interface, because a terminal UI would have nowhere to draw; started from a terminal it keeps the usual automatic detection.
+
+#### Step 2: Nothing to install
+
+`xclip` and `wl-clipboard` are bundled, so the AppImage works on a stock system — including read-only distributions such as Fedora Atomic, Bazzite and SteamOS, where installing them would mean a reboot. If your system already provides those tools, the system copies are used in preference to the bundled ones. Notifications are delivered over D-Bus to whatever notification daemon your desktop runs, so no `notify-send` binary is required either.
+
+If your system has no FUSE support, run the AppImage with `--appimage-extract-and-run` instead of installing `libfuse`.
+
+#### Step 3 (optional): Verify what you downloaded
+
+Every release ships a `.sha256` file next to the AppImage, and the build is attested with GitHub build provenance:
+
+```bash
+sha256sum -c ClipCascade-<version>-x86_64.AppImage.sha256
+gh attestation verify ClipCascade-<version>-x86_64.AppImage --repo Sathvik-Rao/ClipCascade
+```
+
+#### Notes
+
+- Unlike the source install, the AppImage keeps its `DATA`, log and lock files in `~/.local/share/ClipCascade/` (or `$XDG_DATA_HOME/ClipCascade/`), because the AppImage itself is mounted read-only.
+- The AppImage carries a desktop entry, icon and AppStream metadata, so tools such as [Gear Lever](https://github.com/mijorus/gearlever) or AppImageLauncher can integrate it into your application menu. It also embeds zsync update information, so `AppImageUpdate` can fetch delta updates.
+- To build it yourself, run `./ClipCascade_Desktop/packaging/linux/build_appimage.sh` from a checkout — see [`ClipCascade_Desktop/packaging/linux/README.md`](ClipCascade_Desktop/packaging/linux/README.md).
+
+* * * * * * *
+
 ### 🐧🖱️ Linux Desktop Application (GUI) / 🐧⌨️ Linux Terminal-Based Application (CLI):
 
 This guide provides step-by-step instructions to install ClipCascade on Debian/Ubuntu, Fedora, and Arch-based systems. While the commands are specifically tailored for these distributions, you can adapt the process for other Linux distributions with minor modifications. The Linux code is available on the [Releases page](https://github.com/Sathvik-Rao/ClipCascade/releases) as `ClipCascade_Linux.zip`. Once downloaded, navigate to the `ClipCascade/` folder containing `main.py`, and open a terminal in that directory.

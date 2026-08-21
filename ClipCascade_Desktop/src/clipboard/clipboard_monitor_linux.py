@@ -203,6 +203,7 @@ def _monitor_wl_watch(enable_image_monitoring=False, enable_file_monitoring=Fals
             ["wl-paste", "--watch", "echo"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
+            env=get_host_process_env(),
         )
 
         time.sleep(0.5)
@@ -362,6 +363,7 @@ def execute_command(*args) -> tuple:
         args,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
+        env=get_host_process_env(),
     )
     output, error = process.communicate()
     if process.returncode == 0:  # Success

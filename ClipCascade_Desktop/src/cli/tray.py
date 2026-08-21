@@ -198,7 +198,10 @@ class TaskbarPanel:
     @staticmethod
     def open_webbrowser(url):
         try:
-            webbrowser.open(url)
+            # webbrowser spawns the browser itself, so the environment has to
+            # be corrected around the call rather than passed to it.
+            with host_process_environment():
+                webbrowser.open(url)
         except Exception as e:
             CustomDialog(
                 f"Failed to open the browser. Here is the URL: {url}\nError: {e}",
@@ -267,9 +270,9 @@ class TaskbarPanel:
         if PLATFORM == WINDOWS:
             os.startfile(path)
         elif PLATFORM == MACOS:
-            subprocess.run(["open", path])
+            subprocess.run(["open", path], env=get_host_process_env())
         elif PLATFORM.startswith(LINUX):
-            subprocess.run(["xdg-open", path])
+            subprocess.run(["xdg-open", path], env=get_host_process_env())
 
     def _open_logs(self):
         log_file_path = os.path.join(get_program_files_directory(), LOG_FILE_NAME)
