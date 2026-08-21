@@ -36,7 +36,8 @@ class NotificationManager:
                             "osascript",
                             "-e",
                             f'display notification "{message}" with title "{title}"',
-                        ]
+                        ],
+                        env=get_host_process_env(),
                     )
             except Exception as e:
                 logging.error(f"Failed to handle notification: {e}")

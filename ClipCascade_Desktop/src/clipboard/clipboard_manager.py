@@ -205,6 +205,7 @@ class ClipboardManager:
                     args,
                     input=input_data,
                     check=True,
+                    env=get_host_process_env(),
                 )
             except Exception as e:
                 logging.error(f"Failed to execute command: {e}")

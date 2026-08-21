@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2024 Sathvik Rao Poladi -->
+<component type="desktop-application">
+  <id>dev.sathvik.clipcascade</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+
+  <name>ClipCascade</name>
+  <summary>Sync your clipboard across devices</summary>
+  <developer id="dev.sathvik">
+    <name>Sathvik Rao Poladi</name>
+  </developer>
+
+  <description>
+    <p>
+      ClipCascade is a lightweight utility that automatically syncs your clipboard
+      across multiple devices — no key press required. Copy on one machine and the
+      content is already there on the others.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Real-time clipboard sync for text, images and files</li>
+      <li>End-to-end encryption, so the server never sees your clipboard</li>
+      <li>Server-based sync or direct peer-to-peer connections</li>
+      <li>Works alongside the Windows, macOS and Android clients</li>
+      <li>Self-hostable server, or use the free community server</li>
+    </ul>
+    <p>
+      The AppImage runs the GTK tray interface by default. Launched from a terminal
+      it keeps the automatic terminal/tray selection, and accepts the usual
+      --gui, --xmode and --polling flags.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">dev.sathvik.clipcascade.desktop</launchable>
+
+  <url type="homepage">https://clipcascade.sathvik.dev/</url>
+  <url type="bugtracker">https://github.com/Sathvik-Rao/ClipCascade/issues</url>
+  <url type="help">https://github.com/Sathvik-Rao/ClipCascade#readme</url>
+  <url type="donation">https://www.paypal.com/donate/?business=SKHQU2CL3TCLN&amp;no_recurring=0&amp;item_name=Support+Sathvik-Rao%27s+open+source+work&amp;currency_code=USD</url>
+  <url type="vcs-browser">https://github.com/Sathvik-Rao/ClipCascade</url>
+
+  <provides>
+    <binary>ClipCascade</binary>
+  </provides>
+
+  <categories>
+    <category>Utility</category>
+  </categories>
+
+  <keywords>
+    <keyword>clipboard</keyword>
+    <keyword>sync</keyword>
+    <keyword>share</keyword>
+    <keyword>encryption</keyword>
+  </keywords>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="@VERSION@" date="@RELEASE_DATE@">
+      <url type="details">https://github.com/Sathvik-Rao/ClipCascade/releases</url>
+    </release>
+  </releases>
+</component>

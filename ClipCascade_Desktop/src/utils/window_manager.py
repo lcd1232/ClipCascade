@@ -20,7 +20,11 @@ def center_window(win, max_height=None):
             import subprocess
 
             result = subprocess.run(
-                ["xrandr", "--query"], capture_output=True, text=True, timeout=2
+                ["xrandr", "--query"],
+                capture_output=True,
+                text=True,
+                timeout=2,
+                env=get_host_process_env(),
             )
             for line in result.stdout.splitlines():
                 if " connected primary" in line:

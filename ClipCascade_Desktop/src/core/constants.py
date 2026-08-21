@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import platform
 import os
@@ -227,6 +228,75 @@ def get_user_home_directory():
     return os.path.expanduser("~")
 
 
+def get_host_process_env():
+    """
+    Environment to use when launching a program that belongs to the host system.
+
+    A frozen build puts its own libraries on LD_LIBRARY_PATH, and every child
+    process inherits that, so a host tool loads this application's libstdc++ or
+    libssl instead of its own and fails with missing-version errors. PyInstaller
+    keeps the pre-launch values under *_ORIG for exactly this purpose.
+    """
+    env = os.environ.copy()
+    if not getattr(sys, "frozen", False):
+        return env
+
+    for name in ("LD_LIBRARY_PATH", "LD_PRELOAD", "DYLD_LIBRARY_PATH"):
+        original = env.pop(f"{name}_ORIG", None)
+        if original:
+            env[name] = original
+        else:
+            env.pop(name, None)
+
+    return env
+
+
+@contextlib.contextmanager
+def host_process_environment():
+    """
+    Temporarily put the host's library paths back into os.environ.
+
+    For APIs that spawn a process without letting us hand them an environment;
+    webbrowser.open() is the one that matters here. Every process this
+    application starts is a host program, so widening the window to other
+    threads changes nothing for them.
+    """
+    saved = os.environ.copy()
+    replacement = get_host_process_env()  # must be read before os.environ is cleared
+    os.environ.clear()
+    os.environ.update(replacement)
+    try:
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+
+
+def get_linux_appimage_data_directory():
+    """
+    Get the writable data directory to use when running from a Linux AppImage.
+
+    The AppImage payload is mounted read-only, so the executable directory cannot
+    hold DATA/log/lock files. Fall back to the XDG base directory instead.
+    Returns None when not running from an AppImage.
+    """
+    if not (PLATFORM.startswith(LINUX) and os.environ.get("APPIMAGE")):
+        return None
+
+    xdg_data_home = os.environ.get("XDG_DATA_HOME", "")
+    if not os.path.isabs(xdg_data_home):  # the spec says to ignore relative paths
+        xdg_data_home = os.path.join(get_user_home_directory(), ".local", "share")
+
+    app_dir = os.path.join(xdg_data_home, APP_NAME)
+    if not os.path.exists(app_dir):
+        try:
+            os.makedirs(app_dir)
+        except Exception as e:
+            raise e
+
+    return app_dir
+
+
 def get_program_files_directory():
     """
     Get the directory containing the program files.
@@ -243,6 +313,10 @@ def get_program_files_directory():
 
         return app_dir
     else:
+        appimage_dir = get_linux_appimage_data_directory()
+        if appimage_dir is not None:
+            return appimage_dir
+
         if getattr(sys, "frozen", False):  # Running as a PyInstaller executable
             return os.path.dirname(sys.executable)
         else:  # Running as a regular Python script

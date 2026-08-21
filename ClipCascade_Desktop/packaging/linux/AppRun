@@ -1,0 +1,76 @@
+#!/bin/sh
+#
+# AppImage entry point for ClipCascade.
+#
+# Its only job is to locate the PyInstaller bundle and pick a sensible default UI:
+# ClipCascade normally decides between its GTK tray and its terminal UI from the
+# display-server type, which makes it start headless on native Wayland/Hyprland.
+# That is the right default in a terminal, but a desktop-entry or file-manager
+# launch has nowhere to draw a terminal UI, so force the GUI in that case.
+set -eu
+
+APPDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
+BIN="$APPDIR/usr/bin/ClipCascade"
+
+if [ ! -x "$BIN" ]; then
+    echo "ClipCascade: missing or non-executable payload at $BIN" >&2
+    exit 1
+fi
+
+# The bundled GTK carries its own at-spi client libraries, which then talk to
+# whatever accessibility daemon the host runs. A version mismatch is harmless
+# but prints "atk-bridge: get_device_events_reply: unknown signature" on every
+# start. Nothing here is a GTK application window -- the UI is Tk, GTK is only
+# used for clipboard monitoring and the tray -- so the bridge has nothing to
+# expose. Left overridable for anyone who does want it.
+: "${NO_AT_BRIDGE:=1}"
+export NO_AT_BRIDGE
+
+# Certificate store. The bundled OpenSSL was built on Ubuntu, so its compiled-in
+# CA paths are /usr/lib/ssl/{certs,cert.pem} -- directories that do not exist on
+# Fedora, Arch, openSUSE or SteamOS. requests carries its own certifi bundle and
+# keeps working, but anything using ssl directly (the STOMP/P2P websocket) fails
+# there with CERTIFICATE_VERIFY_FAILED. Point OpenSSL at the host's store first,
+# so a CA the user trusts system-wide still applies, and fall back to certifi.
+if [ -z "${SSL_CERT_FILE:-}" ]; then
+    for candidate in \
+        /etc/ssl/certs/ca-certificates.crt \
+        /etc/pki/tls/certs/ca-bundle.crt \
+        /etc/ssl/ca-bundle.pem \
+        /etc/ssl/cert.pem \
+        "$APPDIR/usr/bin/_internal/certifi/cacert.pem"; do
+        if [ -r "$candidate" ]; then
+            SSL_CERT_FILE="$candidate"
+            export SSL_CERT_FILE
+            break
+        fi
+    done
+fi
+if [ -z "${SSL_CERT_DIR:-}" ] && [ -d /etc/ssl/certs ]; then
+    SSL_CERT_DIR=/etc/ssl/certs
+    export SSL_CERT_DIR
+fi
+
+# Bundled xclip / wl-copy / wl-paste, appended so a host-installed copy wins.
+if [ -d "$APPDIR/usr/helpers" ]; then
+    # shellcheck disable=SC2123  # extending the search path is the point
+    PATH="${PATH:+$PATH:}$APPDIR/usr/helpers"
+    export PATH
+fi
+
+ui_flag_given=0
+for arg in "$@"; do
+    case "$arg" in
+        --gui | --gui=*)
+            ui_flag_given=1
+            break
+            ;;
+    esac
+done
+
+if [ "$ui_flag_given" -eq 0 ] && [ ! -t 0 ] &&
+    { [ -n "${WAYLAND_DISPLAY:-}" ] || [ -n "${DISPLAY:-}" ]; }; then
+    set -- --gui true "$@"
+fi
+
+exec "$BIN" "$@"

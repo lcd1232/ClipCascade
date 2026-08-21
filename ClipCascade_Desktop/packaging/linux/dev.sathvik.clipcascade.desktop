@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ClipCascade
+GenericName=Clipboard Sync
+Comment=Automatically sync your clipboard across devices
+Exec=ClipCascade
+Icon=dev.sathvik.clipcascade
+Terminal=false
+Categories=Utility;
+Keywords=clipboard;sync;share;copy;paste;encryption;
+StartupNotify=false
+X-AppImage-Name=ClipCascade
+X-AppImage-Version=@VERSION@
