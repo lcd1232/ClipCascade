@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw
 
 from core.config import Config
 from gui.info import CustomDialog
+from utils.window_manager import apply_window_icon
 from core.constants import *
 
 if PLATFORM != WINDOWS:
@@ -45,6 +46,7 @@ class TaskbarPanel:
         self.previous_stats_items = None
 
         self.root = tk.Tk()
+        apply_window_icon(self.root)
         self.root.withdraw()  # Hide the root window
 
         # Hide dock icon on macOS after creating tkinter window

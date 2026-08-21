@@ -4,13 +4,14 @@ from tkinter import scrolledtext
 import gc
 import time
 
-from utils.window_manager import center_window
+from utils.window_manager import apply_window_icon, center_window
 from core.constants import *
 
 
 class CustomDialog(tk.Tk):
     def __init__(self, message, msg_type="info", timeout=None):
         super().__init__()
+        apply_window_icon(self)
         self.message = message
         self.msg_type = msg_type.lower()
         self.timeout = timeout
