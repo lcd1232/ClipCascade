@@ -61,10 +61,13 @@ class Application:
             self.p2p_manager = P2PManager(self.config)
             self.cipher_manager = CipherManager(self.config)
         except Exception as e:
+            # Do not carry on: the managers below are missing, and every later
+            # use of them reports something unrelated to what actually failed.
             CustomDialog(
                 f"An error occurred during application initialization: {e}",
                 msg_type="error",
             ).mainloop()
+            sys.exit(1)
 
     def setup_logging(self):
         LOG_FORMAT = "%(asctime)s - %(levelname)s - %(message)s"
@@ -301,9 +304,18 @@ class Application:
                 msg + "\nCheck logs in project directory", msg_type="error"
             ).mainloop()
         finally:
-            self._get_ws_manager().disconnect()
+            # This also runs while a SystemExit from the login form is
+            # propagating, so anything raised here would replace it.
+            try:
+                self._get_ws_manager().disconnect()
+            except Exception as e:
+                logging.error(f"Failed to disconnect while shutting down: {e}")
+
             if PLATFORM == MACOS or PLATFORM.startswith(LINUX):
-                if self.lock_file is not None:
-                    fcntl.flock(self.lock_file, fcntl.LOCK_UN)
-                    self.lock_file.close()
-                    os.remove(self.mutex_identifier)
+                if getattr(self, "lock_file", None) is not None:
+                    try:
+                        fcntl.flock(self.lock_file, fcntl.LOCK_UN)
+                        self.lock_file.close()
+                        os.remove(self.mutex_identifier)
+                    except Exception as e:
+                        logging.error(f"Failed to release the lock file: {e}")

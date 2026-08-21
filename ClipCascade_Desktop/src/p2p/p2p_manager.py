@@ -39,6 +39,7 @@ class P2PManager(WSInterface):
         self.first_conn_lost = True
         self.is_login_phase = is_login_phase
         self.ws_client = None
+        self._last_ws_error = None
         self.is_connected = False
         self.disconnected = False
         self.is_auto_reconnecting = False
@@ -147,6 +148,7 @@ class P2PManager(WSInterface):
         Connects to the P2P websocket signaling server.
         """
         try:
+            self._last_ws_error = None
             if self.ws_client is not None:
                 if self.is_connected:
                     return True, ""
@@ -191,9 +193,12 @@ class P2PManager(WSInterface):
                 time.sleep(0.25)
                 total_ms += 250
                 if 0 < WEBSOCKET_TIMEOUT < total_ms:
-                    self.ws_client.close()
+                    # _on_ws_close clears ws_client from the run_forever thread,
+                    # so closing it directly here can raise and mask the reason.
+                    self.ws_close()
+                    reason = f": {self._last_ws_error}" if self._last_ws_error else ""
                     raise TimeoutError(
-                        f"Connection to {self.config.data['websocket_url']} timed out"
+                        f"Connection to {self.config.data['websocket_url']} timed out{reason}"
                     )
 
             return True, "Websocket connected"
@@ -306,6 +311,9 @@ class P2PManager(WSInterface):
 
     def _on_ws_error(self, ws, error, *args):
         logging.debug(error)
+        # Kept so a failed connection can report the cause rather than just
+        # "timed out" -- a certificate failure looks like a bad URL otherwise.
+        self._last_ws_error = error
 
     def ws_send(self, data: dict):
         try:
